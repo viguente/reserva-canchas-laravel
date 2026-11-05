@@ -9,3 +9,4 @@ Route::post('/canchas',[CanchaController::class, 'store']);
 Route::get('/tasks/{task}', [TaskController::class, 'show']);
 Route::patch('/tasks/{task}', [TaskController::class, 'update']);
 Route::delete('canchas/{id}', [CanchaController::class, 'remove']);
+Route::put('/canchas/{id}' , [CanchaController:: class , 'update']);

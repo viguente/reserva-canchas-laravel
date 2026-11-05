@@ -49,4 +49,21 @@ class CanchaController extends Controller
             'data' => 'cancha eliminada correctamente'
         ],200);
     }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nombre'=> 'required',
+        ]);
+        $cancha = Cancha::findOrFail($id);
+        $cancha -> update([
+            'nombre' => $request->nombre,
+        ]);
+
+        return response()->json([
+            'sucess' => true,
+            'data' => 'Cancha actualizada correctamente'
+        ], 200);
+    }
+    
 }
