@@ -40,14 +40,23 @@ class CanchaController extends Controller
         return response()->json($cancha,201);
     }
     
-    public function remove($id){
-        $cancha = Cancha::findOrFail($id);
-        $cancha->delete();
+   public function remove($id){
+    
+    $cancha = Cancha::findOrFail($id);
 
+    if ($cancha->reservas()->exists()) {
         return response()->json([
-            'sucess' => true,
-            'data' => 'cancha eliminada correctamente'
-        ],200);
+            'success' => false,
+            'message' => 'No se puede eliminar una cancha que tiene reservas',
+        ], 409);
+    }
+
+    $cancha->delete();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Cancha eliminada correctamente.',
+    ], 200);
     }
 
     public function update(Request $request, $id)

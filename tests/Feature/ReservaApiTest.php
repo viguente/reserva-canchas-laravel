@@ -115,4 +115,21 @@ class ReservaApiTest extends TestCase
 
         $this->assertDatabaseCount('reservas', 0);
     }
+
+    public function test_impide_eliminar_una_cancha_con_reservas(): void{
+
+        $cancha = $this->crearCancha();
+        $fecha = now()->addDay()->toDateString();
+
+        $this->postJson(
+        '/api/reservas',
+        $this->datosReserva($cancha, $fecha)
+        )->assertCreated();
+
+        $this->deleteJson("/api/canchas/{$cancha->id}")
+        ->assertStatus(409);
+
+        $this->assertDatabaseHas('canchas', ['id' => $cancha->id]);
+        $this->assertDatabaseCount('reservas', 1);
+    }
 }
