@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cancha extends Model
 {
@@ -21,4 +22,8 @@ class Cancha extends Model
         'horariosDisponibles' => 'array',
         'prestaciones' => 'array',
     ];
+
+    public function reservas(): HasMany {
+        return $this->hasMany(Reserva::class);
+    }
 }
