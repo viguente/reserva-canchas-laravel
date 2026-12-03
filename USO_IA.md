@@ -56,6 +56,8 @@ Ejecutamos las migraciones con `php artisan migrate` y probamos los endpoints co
 | `GET /api/reservas?cancha_id=1&fecha=AAAA-MM-DD` | Consulta filtrada | 200 OK con la lista | 200 OK |
 | `PATCH /api/canchas/1` | Actualizar nombre de una cancha | 200 OK | 200 OK |
 | `GET /api/canchas/1` | Comprobar que el cambio quedó guardado | 200 OK con el nombre nuevo | 200 OK |
+| `DELETE /api/canchas/2` | Eliminar una cancha sin reservas | 200 OK | 200 OK |
+| `DELETE /api/canchas/1` | Eliminar una cancha con reservas | 409 Conflict | 409 Conflict |
 
 Las capturas de estas pruebas están en la carpeta [`evidencias/`](evidencias/):
 
@@ -66,6 +68,8 @@ Las capturas de estas pruebas están en la carpeta [`evidencias/`](evidencias/):
 5. [Consultar reservas filtradas (200)](evidencias/05-consultar-reservas-200.png)
 6. [Actualizar cancha con PATCH (200)](evidencias/06-actualizar-cancha-200.png)
 7. [Consultar la cancha actualizada (200)](evidencias/07-cancha-actualizada-200.png)
+8. [Eliminar cancha sin reservas (200)](evidencias/08-eliminar-cancha-200.png)
+9. [Rechazo al eliminar cancha con reservas (409)](evidencias/09-eliminar-cancha-con-reservas-409.png)
 
 ### ¿Qué conocimientos adquirimos durante el desarrollo?
 
