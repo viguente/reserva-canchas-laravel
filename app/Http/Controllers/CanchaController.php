@@ -61,17 +61,16 @@ class CanchaController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'nombre'=> 'required',
-        ]);
-        $cancha = Cancha::findOrFail($id);
-        $cancha -> update([
-            'nombre' => $request->nombre,
+         $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
         ]);
 
+        $cancha = Cancha::findOrFail($id);
+        $cancha->update($datos);
+
         return response()->json([
-            'sucess' => true,
-            'data' => 'Cancha actualizada correctamente'
+            'success' => true,
+            'data' => 'Cancha actualizada correctamente',
         ], 200);
     }
     

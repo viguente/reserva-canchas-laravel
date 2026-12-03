@@ -1,59 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API de Reserva de Canchas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend REST desarrollado con Laravel para consultar canchas y gestionar reservas. Las reservas utilizan bloques de una hora y la API rechaza horarios que ya estén ocupados.
 
-## About Laravel
+## Tecnologías
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 o superior
+- Laravel 12
+- SQLite
+- PHPUnit
+- Thunder Client para probar los endpoints
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Modelos y relaciones
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Cancha:** almacena los datos de una cancha deportiva. Tiene muchas reservas (`hasMany`).
+- **Cliente:** almacena los datos de contacto de un cliente. Tiene muchas reservas (`hasMany`).
+- **Reserva:** registra la fecha y el horario reservado. Pertenece a una cancha y a un cliente (`belongsTo`), mediante las claves foráneas `cancha_id` y `cliente_id`.
 
-## Learning Laravel
+## Instalación y ejecución
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Abre PowerShell en la carpeta del proyecto y ejecuta:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```powershell
+composer install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File -Path database/database.sqlite }
+php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=CanchaSeeder
+php artisan serve
+```
 
-## Laravel Sponsors
+La API queda disponible en `http://127.0.0.1:8000`. Si el puerto está ocupado, puedes iniciar el servidor con otro, por ejemplo `php artisan serve --port=8001`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+La configuración de base de datos de `.env.example` usa SQLite. No compartas ni subas el archivo `.env`.
 
-### Premium Partners
+## Endpoints
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Método | Ruta | Funcionalidad |
+|---|---|---|
+| GET | `/api/canchas` | Listar canchas |
+| GET | `/api/canchas/{id}` | Consultar una cancha |
+| POST | `/api/canchas` | Crear una cancha |
+| PATCH | `/api/canchas/{id}` | Actualizar el nombre de una cancha |
+| DELETE | `/api/canchas/{id}` | Eliminar una cancha |
+| GET | `/api/reservas` | Consultar reservas |
+| POST | `/api/reservas` | Registrar una reserva de una hora |
 
-## Contributing
+### Consultar reservas
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Se pueden aplicar filtros opcionales por cancha y fecha:
 
-## Code of Conduct
+```http
+GET /api/reservas?cancha_id=3&fecha=2026-12-10
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+La respuesta incluye los horarios y el estado de las reservas, no los datos personales del cliente.
 
-## Security Vulnerabilities
+### Crear una cancha
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`POST /api/canchas`
 
-## License
+```json
+{
+  "nombre": "Cancha de Pádel",
+  "deporte": "Pádel",
+  "superficie": "Pasto sintético",
+  "precioHora": 15000,
+  "imagen": "/canchapadel.jpg",
+  "imagenBanner": "/padelbanner.jpg",
+  "descripcion": "Cancha de prueba",
+  "horariosDisponibles": ["10:00", "11:00", "12:00"],
+  "horarioAtencion": "Lunes a domingo de 10:00 a 22:00 hrs",
+  "direccion": "Temuco",
+  "prestaciones": ["Estacionamiento", "Camarines"]
+}
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Los horarios disponibles deben tener formato `HH:mm` y el precio no puede ser negativo.
+
+### Actualizar el nombre de una cancha
+
+`PATCH /api/canchas/{id}`
+
+```json
+{
+  "nombre": "Cancha de Pádel Norte"
+}
+```
+
+La solicitud responde `200 OK` si la cancha se actualiza. El nombre es obligatorio, debe ser texto y puede tener hasta 255 caracteres.
+### Registrar una reserva
+
+`POST /api/reservas`
+
+```json
+{
+  "cancha_id": 1,
+  "fecha": "2026-12-10",
+  "hora_inicio": "10:00",
+  "cliente": {
+    "nombre": "Ana",
+    "apellido": "Pérez",
+    "telefono": "912345678",
+    "email": "ana@example.com"
+  }
+}
+```
+
+Reemplaza `cancha_id` por el ID de una cancha existente y elige una hora incluida en sus horarios disponibles. El backend calcula `hora_fin` una hora después del inicio.
+
+Una reserva creada responde `201 Created`. Los datos inválidos o un horario ya ocupado responden `422 Unprocessable Entity`.
+
+## Pruebas
+
+Ejecutar todas las pruebas:
+
+```powershell
+php artisan test
+```
+
+Ejecutar las pruebas de reservas:
+
+```powershell
+php artisan test tests/Feature/ReservaApiTest.php
+```
+
+## Inteligencia artificial
+
+La declaración de uso de herramientas de inteligencia artificial se encuentra en `USO_IA.md`.

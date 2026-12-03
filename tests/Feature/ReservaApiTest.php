@@ -132,4 +132,18 @@ class ReservaApiTest extends TestCase
         $this->assertDatabaseHas('canchas', ['id' => $cancha->id]);
         $this->assertDatabaseCount('reservas', 1);
     }
+    public function test_actualiza_el_nombre_de_una_cancha_con_patch(): void
+    {
+        $cancha = $this->crearCancha();
+
+        $this->patchJson("/api/canchas/{$cancha->id}", [
+            'nombre' => 'Cancha actualizada',
+            ])->assertOk()
+        ->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('canchas', [
+            'id' => $cancha->id,
+            'nombre' => 'Cancha actualizada',
+        ]);
+    }
 }
