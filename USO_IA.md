@@ -37,6 +37,7 @@ Creamos los modelos, las migraciones y las rutas del proyecto, integramos y adap
 - Solo se puede reservar una hora que esté en los `horariosDisponibles` de la cancha.
 - No se puede reservar una cancha en un horario que se cruce con otra reserva activa.
 - El precio total de la reserva se toma del `precioHora` de la cancha.
+- No se puede eliminar una cancha que tenga reservas; en ese caso la API responde `409 Conflict`.
 
 ### ¿Qué errores o problemas encontramos en las respuestas generadas por IA?
 
@@ -70,6 +71,8 @@ Las capturas de estas pruebas están en la carpeta [`evidencias/`](evidencias/):
 7. [Consultar la cancha actualizada (200)](evidencias/07-cancha-actualizada-200.png)
 8. [Eliminar cancha sin reservas (200)](evidencias/08-eliminar-cancha-200.png)
 9. [Rechazo al eliminar cancha con reservas (409)](evidencias/09-eliminar-cancha-con-reservas-409.png)
+
+Además, ejecutamos las pruebas automáticas de Laravel con `php artisan test` y todas pasaron (8 en total). Las 6 pruebas de `tests/Feature/ReservaApiTest.php` comprueban que se cree una reserva de una hora, que se rechacen horarios ya reservados o no disponibles, que la consulta de reservas no exponga datos del cliente, que no se pueda eliminar una cancha con reservas y que el `PATCH` actualice el nombre de la cancha.
 
 ### ¿Qué conocimientos adquirimos durante el desarrollo?
 

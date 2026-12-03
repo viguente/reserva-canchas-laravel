@@ -125,6 +125,22 @@ Ejecutar las pruebas de reservas:
 php artisan test tests/Feature/ReservaApiTest.php
 ```
 
+### Evidencias con Thunder Client
+
+Las capturas de las pruebas manuales de la API están en la carpeta [`evidencias/`](evidencias/):
+
+| # | Petición | Caso | Resultado |
+|---|---|---|---|
+| 1 | `GET /api/canchas` | [Listar canchas](evidencias/01-listar-canchas-200.png) | 200 OK |
+| 2 | `POST /api/reservas` | [Crear reserva](evidencias/02-crear-reserva-201.png) | 201 Created |
+| 3 | `POST /api/reservas` | [Reserva en horario ocupado](evidencias/03-reserva-duplicada-422.png) | 422 |
+| 4 | `POST /api/reservas` | [Datos inválidos o faltantes](evidencias/04-datos-invalidos-422.png) | 422 |
+| 5 | `GET /api/reservas?cancha_id=1&fecha=2026-12-03` | [Consultar reservas filtradas](evidencias/05-consultar-reservas-200.png) | 200 OK |
+| 6 | `PATCH /api/canchas/1` | [Actualizar cancha](evidencias/06-actualizar-cancha-200.png) | 200 OK |
+| 7 | `GET /api/canchas/1` | [Cancha actualizada guardada](evidencias/07-cancha-actualizada-200.png) | 200 OK |
+| 8 | `DELETE /api/canchas/2` | [Eliminar cancha sin reservas](evidencias/08-eliminar-cancha-200.png) | 200 OK |
+| 9 | `DELETE /api/canchas/1` | [Eliminar cancha con reservas](evidencias/09-eliminar-cancha-con-reservas-409.png) | 409 Conflict |
+
 ## Inteligencia artificial
 
 La declaración de uso de herramientas de inteligencia artificial se encuentra en `USO_IA.md`.
